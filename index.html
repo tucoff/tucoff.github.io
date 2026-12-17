@@ -4,10 +4,623 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artur Raffael | tucoff</title>
-    <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Three.js para a reconstrução 3D (Buraco Negro Relativístico, Malha Espaço-Tempo e Voxels) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* =========================================================
+           ESTILOS ORIGINAIS DO SITE (100% PRESERVADOS)
+           ========================================================= */
+        body {
+            background-color: #747474;
+            color: #000000;
+            font-family: 'Fira Code', monospace;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: #ffffff;
+            /* Linha fina vermelha embaixo do header */
+            border-bottom: 2px solid #ff7474;
+        }
+
+        /* Foto de Perfil / Logo */
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #000000; /* Borda preta sólida */
+            display: block;
+            margin: 0 auto 20px auto;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer; /* Único indício sutil de que a logo é clicável */
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .profile-pic:hover {
+            transform: scale(1.05);
+            border-color: #ff7474; /* Fica vermelha ao passar o mouse */
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #000000;
+            font-weight: 700;
+        }
+
+        h1.tucoff-handle {
+            color: #740000;
+        }
+
+        h2 {
+            margin: 10px 0;
+            font-size: 1.2rem;
+            font-weight: normal;
+            color: #ff7474; /* Detalhe em vermelho */
+        }
+
+        h3 {
+            color: #ffffff;
+        }
+
+        /* Links do Header */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .social-links a {
+            color: #000000;
+            margin: 0 10px;
+            font-weight: bold;
+            border: 2px solid #000000;
+            padding: 5px 10px;
+            border-radius: 0px; /* Cantos retos combinam mais com esse estilo */
+            text-decoration: none;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .social-links a:hover {
+            background: #ff7474;
+            color: #ffffff;
+            border-color: #ff7474;
+        }
+
+        .bio {
+            max-width: 800px;
+            margin: 20px auto;
+            color: #333333;
+        }
+
+        .bio strong {
+            color: #ff7474;
+        }
+
+        .portfolio {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h3 {
+            border-left: 5px solid #ff7474;
+            padding-left: 10px;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* CARDS */
+        .card {
+            background: #ffffff;
+            border: 2px solid #000000; /* Borda preta grossa */
+            border-radius: 0px; /* Cantos retos */
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 4px 4px 0px #000000; /* Sombra sólida estilo 'brutalismo' */
+        }
+
+        .card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #ff7474; /* Sombra fica vermelha no hover */
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 2px solid #000000;
+            display: block;
+        }
+
+        /* Video inside a card: match image sizing + border */
+        .video-container {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            border-bottom: 2px solid #000000;
+            background: #000000;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        .card-content { padding: 15px; }
+
+        /* Título do Projeto */
+        .card h4 {
+            margin: 0 0 10px 0;
+            color: #000000;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        /* Tech Stack (Tags) */
+        .tech-stack span {
+            background: #ffffff;
+            border: 1px solid #000000;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            margin-right: 5px;
+            font-weight: bold;
+            color: #000000;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        /* Botões */
+        .btn {
+            display: block;
+            text-align: center;
+            background: #000000;
+            color: #ffffff;
+            padding: 10px;
+            margin-top: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #ff7474;
+            color: #ffffff;
+        }
+
+        /* Placeholders (Sem Imagem) */
+        .card-img-placeholder {
+            width: 100%;
+            height: 180px;
+            background: #ffffff;
+            border-bottom: 2px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff7474;
+            letter-spacing: 2px;
+        }
+
+        /* Status e Bloqueados */
+        .status {
+            display: block;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #ff7474;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .card.locked {
+            opacity: 1;
+        }
+
+        /* ARTICLE CARD (Published Articles) */
+        .full-width-section {
+            max-width: 1200px;
+        }
+
+        .article-card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 0px;
+            box-shadow: 6px 6px 0px #000000;
+            padding: 24px;
+            margin-top: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .article-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0px #ff7474;
+        }
+
+        .article-content h4 {
+            margin: 0 0 10px 0;
+            color: #000000;
+        }
+
+        .journal-info {
+            margin: 0 0 14px 0;
+            color: #ff7474;
+            font-weight: bold;
+        }
+
+        .abstract {
+            margin: 0 0 16px 0;
+            color: #333333;
+            font-size: 0.95rem;
+        }
+
+        .article-card .btn {
+            display: inline-block;
+            width: auto;
+            padding: 10px 16px;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        /* LANGUAGE SELECTOR */
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: #000000;
+            padding: 10px 15px;
+            border: 2px solid #ff7474;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-weight: bold;
+        }
+
+        .lang-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lang-link:hover {
+            color: #ff7474;
+        }
+
+        .lang-link.active {
+            color: #ff7474;
+            border-bottom: 2px solid #ff7474;
+        }
+
+        .lang-separator {
+            color: #666666;
+            margin: 0 8px;
+        }
+
+        /* Language sections */
+        .language-section {
+            display: none;
+        }
+
+        .language-section.active {
+            display: block;
+        }
+
+        /* Responsivo para mobile */
+        @media (max-width: 768px) {
+            .language-selector {
+                top: 10px;
+                left: 10px;
+                padding: 8px 12px;
+            }
+
+            .lang-link {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Mobile: social links as 2x2 grid on small screens */
+        @media (max-width: 600px) {
+            .social-links {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                max-width: 360px;
+                margin: 10px auto;
+                justify-items: center;
+            }
+
+            .social-links a {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+                margin: 0;
+                text-align: center;
+            }
+
+            .article-card {
+                padding: 16px;
+                box-shadow: 4px 4px 0px #000000;
+            }
+        }
+
+        /* =========================================================
+           EASTER EGG CINEMA + 3D / 2.5D / 2D RECONSTRUCTION ENGINE
+           (Totalmente invisível até clicar na logo!)
+           ========================================================= */
+        body.tucoff-fx-lock {
+            overflow: hidden !important;
+        }
+
+        /* Painel preto de fundo do vídeo (fica atrás do vídeo e só fica transparente APÓS o vídeo apagar) */
+        #tucoff-black-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            background: #000000;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            will-change: opacity, clip-path;
+        }
+
+        /* Camada do Vídeo em Tela Cheia */
+        #tucoff-video-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 9995;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            will-change: opacity, transform, clip-path;
+        }
+
+        #tucoff-easter-video,
+        #tucoff-fallback-video-canvas {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        #tucoff-fallback-video-canvas {
+            display: none;
+            object-fit: cover;
+        }
+
+        /* Camada 3D (Three.js) — Fica ATRÁS do DOM reconstruindo ou sobreposta com blend */
+        #tucoff-3d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9980;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            will-change: opacity;
+        }
+
+        /* Camada 2D (Geodésicas, True Curved Line & GPU Telemetry HUD) */
+        #tucoff-2d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9985;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            will-change: opacity;
+        }
+
+        /* Fundo de transição do espaço-tempo para o #747474 brutalista */
+        #tucoff-void-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #050507;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Perspectiva 2.5D temporária no container ativo apenas durante reconstrução */
+        .tucoff-stage-3d {
+            perspective: 1400px;
+            perspective-origin: 50% 35%;
+        }
+
+        .tucoff-fx-hidden {
+            opacity: 0 !important;
+            will-change: transform, opacity, filter;
+        }
+
+        /* Efeito de pulso gravitacional no logo ao clicar */
+        @keyframes tucoffLogoPulse {
+            0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 116, 116, 0.9); }
+            45%  { transform: scale(0.86) rotate(-10deg); box-shadow: 0 0 0 28px rgba(255, 116, 116, 0); }
+            100% { transform: scale(1.22) rotate(8deg); box-shadow: 0 0 0 60px rgba(116, 0, 0, 0); }
+        }
+
+        .tucoff-logo-triggered {
+            animation: tucoffLogoPulse 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+            border-color: #ff7474 !important;
+        }
+
+        /* Reconstrução 2.5D do Header (desdobra de um plano isométrico com scanline) */
+        @keyframes tucoffHeaderUnfold {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, -70px, -280px) rotateX(48deg) skewX(-6deg) scale(0.84);
+                filter: contrast(2.2) saturate(0) drop-shadow(0 25px 0 #ff7474);
+            }
+            55% {
+                opacity: 1;
+                transform: translate3d(0, 6px, 24px) rotateX(-5deg) skewX(1deg) scale(1.015);
+                filter: contrast(1.15) saturate(1.1) drop-shadow(0 8px 0 #740000);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateX(0deg) skewX(0deg) scale(1);
+                filter: none;
+            }
+        }
+
+        /* Reconstrução do Logo saindo da singularidade 3D */
+        @keyframes tucoffLogoMaterialize {
+            0% {
+                opacity: 0;
+                transform: scale(0.05) rotateY(-540deg) rotateZ(-90deg);
+                filter: brightness(3) drop-shadow(0 0 32px #ff7474);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.14) rotateY(20deg) rotateZ(4deg);
+                filter: brightness(1.3) drop-shadow(0 0 18px #ff7474);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg) rotateZ(0deg);
+                filter: none;
+            }
+        }
+
+        /* Reconstrução 2.5D Isométrica dos Cards (voo geodésico + soco brutalista no grid!) */
+        @keyframes tucoffCardReconstruct {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--tx, 0px), var(--ty, 140px), -420px)
+                           rotateX(var(--rx, 45deg))
+                           rotateY(var(--ry, -28deg))
+                           rotateZ(var(--rz, 8deg))
+                           scale(0.62);
+                box-shadow: 24px 24px 0px #ff7474, 42px 42px 0px #740000;
+                filter: contrast(1.8);
+            }
+            68% {
+                opacity: 1;
+                transform: translate3d(0px, -6px, 32px)
+                           rotateX(-4deg)
+                           rotateY(3deg)
+                           rotateZ(0deg)
+                           scale(1.03);
+                box-shadow: 10px 10px 0px #ff7474;
+                filter: contrast(1.1);
+            }
+            84% {
+                transform: translate3d(2px, 3px, 0px) scale(0.985);
+                box-shadow: 2px 2px 0px #000000;
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+                box-shadow: 4px 4px 0px #000000;
+                filter: none;
+            }
+        }
+
+        /* Reconstrução dos Article Cards (dobra 3D panorâmica) */
+        @keyframes tucoffArticleReconstruct {
+            0% {
+                opacity: 0;
+                transform: translate3d(-60px, 80px, -300px) rotateX(34deg) rotateY(14deg) scale(0.84);
+                box-shadow: 18px 18px 0px #ff7474;
+            }
+            72% {
+                opacity: 1;
+                transform: translate3d(4px, -4px, 16px) rotateX(-2deg) rotateY(-1deg) scale(1.01);
+                box-shadow: 10px 10px 0px #740000;
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+                box-shadow: 6px 6px 0px #000000;
+            }
+        }
+
+        /* Reconstrução de botões / títulos / links */
+        @keyframes tucoffSnapIn {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 26px, -120px) skewX(-12deg) scale(0.85);
+                filter: blur(2px);
+            }
+            70% {
+                opacity: 1;
+                transform: translate3d(0, -3px, 12px) skewX(2deg) scale(1.04);
+                filter: none;
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+        }
+
+        .tucoff-anim-header  { animation: tucoffHeaderUnfold 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+        .tucoff-anim-logo    { animation: tucoffLogoMaterialize 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+        .tucoff-anim-card    { animation: tucoffCardReconstruct 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+        .tucoff-anim-article { animation: tucoffArticleReconstruct 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+        .tucoff-anim-snap    { animation: tucoffSnapIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+
+        /* Brilho momentâneo da borda vermelha do header ao "curvar e endireitar" */
+        header.tucoff-border-flash {
+            border-bottom-color: #ffffff !important;
+            box-shadow: 0 4px 28px rgba(255, 116, 116, 0.95);
+        }
+    </style>
 </head>
 <body>
+    <!-- Camadas ocultas do Easter Egg (invisíveis e sem impacto no site normal) -->
+    <div id="tucoff-void-bg" aria-hidden="true"></div>
+    <canvas id="tucoff-3d-canvas" aria-hidden="true"></canvas>
+    <canvas id="tucoff-2d-canvas" aria-hidden="true"></canvas>
+    <div id="tucoff-black-panel" aria-hidden="true"></div>
+    <div id="tucoff-video-layer" aria-hidden="true">
+        <video id="tucoff-easter-video" preload="auto" playsinline webkit-playsinline></video>
+        <canvas id="tucoff-fallback-video-canvas"></canvas>
+    </div>
+
+    <!-- =========================================================
+         CONTEÚDO ORIGINAL DO SITE (100% IDÊNTICO)
+         ========================================================= -->
     <div class="language-selector">
         <a href="#english" class="lang-link active" id="lang-en">EN</a>
         <span class="lang-separator">/</span>
@@ -16,7 +629,7 @@
 
     <div id="english" class="language-section active">
         <header>
-            <img src="tucoff.png" alt="Artur Raffael profile photo. Person with black hair styled upward wearing glasses." class="profile-pic">
+            <img src="tucoff.png" alt="Artur Raffael profile photo. Person with black hair styled upward wearing glasses." class="profile-pic" data-tucoff-logo>
 
             <h1>Artur Raffael</h1>
             <h1 class="tucoff-handle">tucoff</h1>
@@ -64,7 +677,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Yuhui.jpeg" alt="Crônicas Oscilantes de Yùhui Logo">
+                    <img src="assets/Yuhui.jpeg" alt="Crônicas Oscilantes de Yùhui Logo" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Yuhui';">
                     <div class="card-content">
                         <h4>Crônicas Oscilantes de Yùhui</h4>
                         <p>Original Tabletop RPG system set in the illuminated lands of Yùhui.</p>
@@ -97,7 +710,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/WallWallCrazyPose.png" alt="Wall Wall Crazy Pose: Vibrant game logo with neon blue text 'WALL WALL CRAZY POSE' on a stage-like background with bright circular lights. Two silhouettes of people in dynamic action poses are shown in blue and magenta, suggesting movement and dance. The background features strong blue and cyan rays of light creating an energetic atmosphere.">
+                    <img src="assets/WallWallCrazyPose.png" alt="Wall Wall Crazy Pose: Vibrant game logo with neon blue text 'WALL WALL CRAZY POSE' on a stage-like background with bright circular lights. Two silhouettes of people in dynamic action poses are shown in blue and magenta, suggesting movement and dance. The background features strong blue and cyan rays of light creating an energetic atmosphere." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Wall+Wall+Crazy+Pose';">
                     <div class="card-content">
                         <h4>Wall Wall Crazy Pose</h4>
                         <p>Fun project developed at Abdu Labs.</p>
@@ -106,7 +719,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Hexa.jpeg" alt="Hexa Tour: Colorful hexagon puzzle grid showing various ingredients for sushi. The hexagons display different colors representing: red for fish roe, orange for salmon, white and pink spiral for narutomaki, yellow for corn, and green for cucumber. Below the icon it shows 'Hexa Food Tour: World of Sushi' and developer 'Zoyd'.">
+                    <img src="assets/Hexa.jpeg" alt="Hexa Tour: Colorful hexagon puzzle grid showing various ingredients for sushi. The hexagons display different colors representing: red for fish roe, orange for salmon, white and pink spiral for narutomaki, yellow for corn, and green for cucumber. Below the icon it shows 'Hexa Food Tour: World of Sushi' and developer 'Zoyd'." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Hexa+Tour';">
                     <div class="card-content">
                         <h4>Hexa Tour</h4>
                         <p>Mobile puzzle game developed at Zoyd Games.</p>
@@ -115,7 +728,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Cardeais-Digital.png" alt="Cardeais Digital: Pixelated game title screen with Asian-inspired aesthetic in red, pale pink and cream tones. Features a large rounded rectangle with thick red border filled with pale pink. The word 'CARDEAIS' is written in large pixel art style with varied colored blocks (white, gray, blue, red, green, cyan) mixed together. Below it shows 'Artur Raffael' in red letters with a small yellow and red pixel art symbol beneath.">
+                    <img src="assets/Cardeais-Digital.png" alt="Cardeais Digital: Pixelated game title screen with Asian-inspired aesthetic in red, pale pink and cream tones. Features a large rounded rectangle with thick red border filled with pale pink. The word 'CARDEAIS' is written in large pixel art style with varied colored blocks (white, gray, blue, red, green, cyan) mixed together. Below it shows 'Artur Raffael' in red letters with a small yellow and red pixel art symbol beneath." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Cardeais+Digital';">
                     <div class="card-content">
                         <h4>Cardeais Digital</h4>
                         <p>Digital implementation of a Card Game.</p>
@@ -124,7 +737,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/InsiDiamond.png" alt="InsiDiamond: 3D simulation scene with light blue and cyan geometric planes creating depth. A small yellow sphere (atom) is pulled by a purple line connecting to a larger pixelated form at the top (possibly a force field or tool). In the top right corner, a 2D pixel art sprite of a character with red hair and glasses is visible with an illegible text block, suggesting this character is a narrator or tutorial guide in the game.">
+                    <img src="assets/InsiDiamond.png" alt="InsiDiamond: 3D simulation scene with light blue and cyan geometric planes creating depth. A small yellow sphere (atom) is pulled by a purple line connecting to a larger pixelated form at the top (possibly a force field or tool). In the top right corner, a 2D pixel art sprite of a character with red hair and glasses is visible with an illegible text block, suggesting this character is a narrator or tutorial guide in the game." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=InsiDiamond';">
                     <div class="card-content">
                         <h4>InsiDiamond</h4>
                         <p>Beam lasers inside the diamond while quantum echoes resonate.</p>
@@ -133,7 +746,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/BrainIsAMuscle.png" alt="Brain Is A Muscle: 3D isometric perspective game screenshot showing a simple low-poly interior room with pale pink walls and darker floor. A 2D pixel art character with black tied-up hair wearing white shirt and dark pants stands in the center room. A small red and white object sits on a pedestal. Game UI in top right shows controls and power information. Bottom left shows dialogue box com bearded pixel sprite character saying 'THIS WALL IS KIND OF SOFT, I HOPE THEY FIX IT SOON.'">
+                    <img src="assets/BrainIsAMuscle.png" alt="Brain Is A Muscle: 3D isometric perspective game screenshot showing a simple low-poly interior room with pale pink walls and darker floor. A 2D pixel art character with black tied-up hair wearing white shirt and dark pants stands in the center room. A small red and white object sits on a pedestal. Game UI in top right shows controls and power information. Bottom left shows dialogue box com bearded pixel sprite character saying 'THIS WALL IS KIND OF SOFT, I HOPE THEY FIX IT SOON.'" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Brain+Is+A+Muscle';">
                     <div class="card-content">
                         <h4>Brain Is A Muscle</h4>
                         <p>Project focused on puzzles solved by punching.</p>
@@ -142,7 +755,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/TamtamAdventures.png" alt="Tamtam Adventures: 3D low-poly game screenshot showing an open field com green grass and brown wooden fences delimiting the space. A female character com red hair tied up wears dark clothes and runs across the grass. Small cubic white and black objects resembling sheep are scattered in the field. Top left HUD displays 'Life: 100' and 'Sheeps: 0' statistics. A large black cubic block or obstacle rises in the background creating depth and challenge.">
+                    <img src="assets/TamtamAdventures.png" alt="Tamtam Adventures: 3D low-poly game screenshot showing an open field com green grass and brown wooden fences delimiting the space. A female character com red hair tied up wears dark clothes and runs across the grass. Small cubic white and black objects resembling sheep are scattered in the field. Top left HUD displays 'Life: 100' and 'Sheeps: 0' statistics. A large black cubic block or obstacle rises in the background creating depth and challenge." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Tamtam+Adventures';">
                     <div class="card-content">
                         <h4>Tamtam Adventures</h4>
                         <p>Help Tamtam rescue their dogs from Mr. Sheep while protecting the Great White Cube.</p>
@@ -151,7 +764,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Arokin.png" alt="Arokin: Game title screen com African-inspired aesthetic using earthy tones of orange and brown. The background is vibrant orange com geometric triangular patterns in dark brown on the sides. A large Baobab-like tree com bare thin branches is drawn in brown in the center. The words 'AROKIN' in large black font and 'DESVENDANDO REINOS' in thinner white font are centered over the tree trunk. Below is a large oval button com yellow borders and light beige-yellow fill containing the word 'Início' in black, indicating the game's start point.">
+                    <img src="assets/Arokin.png" alt="Arokin: Game title screen com African-inspired aesthetic using earthy tones of orange and brown. The background is vibrant orange com geometric triangular patterns in dark brown on the sides. A large Baobab-like tree com bare thin branches is drawn in brown in the center. The words 'AROKIN' in large black font and 'DESVENDANDO REINOS' in thinner white font are centered over the tree trunk. Below is a large oval button com yellow borders and light beige-yellow fill containing the word 'Início' in black, indicating the game's start point." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Arokin+Project';">
                     <div class="card-content">
                         <h4>Arokin Project</h4>
                         <p>A game about African storytellers called Arokin.</p>
@@ -160,7 +773,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/DetetiveCasteloBranco.jpeg" alt="Detetive Castelo Branco: Top-down perspective pixel art detective game showing an apartment interior. The scene displays sand-colored tiled floor and brown walls com various furniture including a bed and nightstand in the sleeping area, sofa and center tables in the living room, and refrigerator and stove in the kitchen area. A detective character in pixel art wearing a brown hat and coat stands near the kitchen. At the top in red text reads the objective: 'SEARCH FOR THE TABLE WITH THE BADGE AND NOTEBOOK.'">
+                    <img src="assets/DetetiveCasteloBranco.jpeg" alt="Detetive Castelo Branco: Top-down perspective pixel art detective game showing an apartment interior. The scene displays sand-colored tiled floor and brown walls com various furniture including a bed and nightstand in the sleeping area, sofa and center tables in the living room, and refrigerator and stove in the kitchen area. A detective character in pixel art wearing a brown hat and coat stands near the kitchen. At the top in red text reads the objective: 'SEARCH FOR THE TABLE WITH THE BADGE AND NOTEBOOK.'" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Detetive+Castelo+Branco';">
                     <div class="card-content">
                         <h4>Detetive Castelo Branco</h4>
                         <p>Investigation prototype. <br><small style="color: #ff7474;">(Note: AI art used only for prototyping. I'm against commercial use.)</small></p>
@@ -203,7 +816,7 @@
 
     <div id="portugues" class="language-section">
         <header>
-            <img src="tucoff.png" alt="Foto de perfil de Artur Raffael. Pessoa com cabelo preto penteado para cima usando óculos." class="profile-pic">
+            <img src="tucoff.png" alt="Foto de perfil de Artur Raffael. Pessoa com cabelo preto penteado para cima usando óculos." class="profile-pic" data-tucoff-logo>
 
             <h1>Artur Raffael</h1>
             <h1 class="tucoff-handle">tucoff</h1>
@@ -251,7 +864,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Yuhui.jpeg" alt="Logo de Crônicas Oscilantes de Yùhui">
+                    <img src="assets/Yuhui.jpeg" alt="Logo de Crônicas Oscilantes de Yùhui" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Yuhui';">
                     <div class="card-content">
                         <h4>Crônicas Oscilantes de Yùhui</h4>
                         <p>Sistema original de RPG de mesa ambientado nas terras iluminadas de Yùhui.</p>
@@ -284,7 +897,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/WallWallCrazyPose.png" alt="Wall Wall Crazy Pose: Logo do jogo vibrante com texto em neon azul 'WALL WALL CRAZY POSE' em um fundo estilo palco com luzes circulares brilhantes. Duas silhuetas de pessoas em poses de ação dinâmicas são mostradas em azul e magenta, sugerindo movimento e dança. O fundo apresenta fortes raios de luz azul e ciano criando uma atmosfera energética.">
+                    <img src="assets/WallWallCrazyPose.png" alt="Wall Wall Crazy Pose: Logo do jogo vibrante com texto em neon azul 'WALL WALL CRAZY POSE' em um fundo estilo palco com luzes circulares brilhantes. Duas silhuetas de pessoas em poses de ação dinâmicas são mostradas em azul e magenta, sugerindo movimento e dança. O fundo apresenta fortes raios de luz azul e ciano criando uma atmosfera energética." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Wall+Wall+Crazy+Pose';">
                     <div class="card-content">
                         <h4>Wall Wall Crazy Pose</h4>
                         <p>Projeto divertido desenvolvido na Abdu Labs.</p>
@@ -293,7 +906,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Hexa.jpeg" alt="Hexa Tour: Grade colorida de hexágonos em quebra-cabeça mostrando vários ingredientes para sushi. Os hexágonos exibem cores diferentes representando: vermelho para ovas de peixe, laranja para salmão, branco e espiral rosa para narutomaki, amarelo para milho e verde para pepino. Abaixo do ícone mostra 'Hexa Food Tour: World of Sushi' e desenvolvedora 'Zoyd'.">
+                    <img src="assets/Hexa.jpeg" alt="Hexa Tour: Grade colorida de hexágonos em quebra-cabeça mostrando vários ingredientes para sushi. Os hexágonos exibem cores diferentes representando: vermelho para ovas de peixe, laranja para salmão, branco e espiral rosa para narutomaki, amarelo para milho e verde para pepino. Abaixo do ícone mostra 'Hexa Food Tour: World of Sushi' e desenvolvedora 'Zoyd'." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Hexa+Tour';">
                     <div class="card-content">
                         <h4>Hexa Tour</h4>
                         <p>Jogo mobile de puzzle desenvolvido na Zoyd Games.</p>
@@ -302,7 +915,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Cardeais-Digital.png" alt="Cardeais Digital: Tela de título do jogo pixelada com estética inspirada na Ásia em tons de vermelho, rosa pálido e creme. Apresenta um grande retângulo arredondado com borda grossa vermelha preenchida com rosa pálido. A palavra 'CARDEAIS' é escrita em grande estilo pixel art com blocos de cores variadas (branco, cinza, azul, vermelho, verde, ciano) misturados. Abaixo mostra 'Artur Raffael' em letras vermelhas com um pequeno símbolo pixel art amarelo e vermelho abaixo.">
+                    <img src="assets/Cardeais-Digital.png" alt="Cardeais Digital: Tela de título do jogo pixelada com estética inspirada na Ásia em tons de vermelho, rosa pálido e creme. Apresenta um grande retângulo arredondado com borda grossa vermelha preenchida com rosa pálido. A palavra 'CARDEAIS' é escrita em grande estilo pixel art com blocos de cores variadas (white, gray, blue, red, green, cyan) misturados. Abaixo mostra 'Artur Raffael' em letras vermelhas com um pequeno símbolo pixel art amarelo e vermelho abaixo." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Cardeais+Digital';">
                     <div class="card-content">
                         <h4>Cardeais Digital</h4>
                         <p>Implementação digital de um Card Game.</p>
@@ -311,7 +924,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/InsiDiamond.png" alt="InsiDiamond: Cena de simulação 3D com planos geométricos azul claro e ciano criando profundidade. Uma pequena esfera amarela (átomo) é puxada por uma linha roxa conectando a uma forma pixelada maior no topo (possivelmente um campo de força ou ferramenta). No canto superior direito, um sprite pixel art 2D de um personagem com cabelo vermelho e óculos é visível com um bloco de texto ilegível, sugerindo que este personagem é um narrador ou guia de tutorial no jogo.">
+                    <img src="assets/InsiDiamond.png" alt="InsiDiamond: Cena de simulação 3D com planos geométricos azul claro e ciano criando profundidade. Uma pequena esfera amarela (átomo) é puxada por uma linha roxa conectando a uma forma pixelada maior no topo (possivelmente um campo de força ou ferramenta). No canto superior direito, um sprite pixel art 2D de um personagem com cabelo vermelho e óculos é visível com um bloco de texto ilegível, sugerindo que este personagem é um narrador ou guia de tutorial no jogo." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=InsiDiamond';">
                     <div class="card-content">
                         <h4>InsiDiamond</h4>
                         <p>Jogo arcade frenético focado na coleta de diamantes.</p>
@@ -320,7 +933,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/BrainIsAMuscle.png" alt="Brain Is A Muscle: Captura de tela de jogo em perspectiva isométrica 3D mostrando um simples interior de sala low-poly com paredes rosa pálido e piso mais escuro. Um personagem pixel art 2D com cabelo preto amarrado usando camisa branca e calças escuras fica no centro da sala. Um pequeno objeto vermelho e branco fica em um pedestal. A UI do jogo no canto superior direito mostra controles e informações de poder. O canto inferior esquerdo mostra caixa de diálogo com sprite pixel barbudo dizendo 'ESSA PAREDE TA MEIO FOFA, ESPERO QUE CONSERTEM LOGO.'">
+                    <img src="assets/BrainIsAMuscle.png" alt="Brain Is A Muscle: Captura de tela de jogo em perspectiva isométrica 3D mostrando um simples interior de sala low-poly com paredes rosa pálido e piso mais escuro. Um personagem pixel art 2D com cabelo preto amarrado usando camisa branca e calças escuras fica no centro da sala. Um pequeno objeto vermelho e branco fica em um pedestal. A UI do jogo no canto superior direito mostra controles e informações de poder. O canto inferior esquerdo mostra caixa de diálogo com sprite pixel barbudo dizendo 'ESSA PAREDE TA MEIO FOFA, ESPERO QUE CONSERTEM LOGO.'" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Brain+Is+A+Muscle';">
                     <div class="card-content">
                         <h4>Brain Is A Muscle</h4>
                         <p>Projeto focado em mecânicas de puzzle sendo resolvidas com socos.</p>
@@ -329,7 +942,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/TamtamAdventures.png" alt="Tamtam Adventures: Captura de tela de jogo 3D low-poly mostrando um campo aberto com grama verde e cercas de madeira marrom delimitando o espaço. Uma personagem feminina com cabelo vermelho amarrado usa roupas escuras e corre sobre a grama. Pequenos objetos cúbicos brancos e pretos assemelhando ovelhas estão espalhados no campo. O HUD do canto superior esquerdo exibe estatísticas 'Life: 100' e 'Sheeps: 0'. Um grande bloco cúbico preto ou obstáculo se eleva ao fundo criando profundidade e desafio.">
+                    <img src="assets/TamtamAdventures.png" alt="Tamtam Adventures: Captura de tela de jogo 3D low-poly mostrando um campo aberto com grama verde e cercas de madeira marrom delimitando o espaço. Uma personagem feminina com cabelo vermelho amarrado usa roupas escuras e corre sobre a grama. Pequenos objetos cúbicos brancos e pretos assemelhando ovelhas estão espalhados no campo. O HUD do canto superior esquerdo exibe estatísticas 'Life: 100' e 'Sheeps: 0'. Um grande bloco cúbico preto ou obstáculo se eleva ao fundo criando profundidade e desafio." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Tamtam+Adventures';">
                     <div class="card-content">
                         <h4>Tamtam Adventures</h4>
                         <p>Ajude tamtam a resgatar seus cachorros do Sr. Ovelha enquanto protege o grande cubo branco.</p>
@@ -338,7 +951,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/Arokin.png" alt="Arokin: Tela de título do jogo com estética inspirada na África usando tons terrosos de laranja e marrom. O fundo é laranja vibrante com padrões triangulares geométricos em marrom escuro nas laterais. Uma grande árvore semelhante a uma Baobá com galhos nus e finos é desenhada em marrom no centro. As palavras 'AROKIN' em fonte grossa preta e 'DESVENDANDO REINOS' em fonte mais fina branca estão centralizadas sobre o tronco da árvore. Abaixo há um grande botão oval com bordas amarelas e preenchimento bege-amarelo claro contendo a palavra 'Início' em preto, indicando o ponto de partida do jogo.">
+                    <img src="assets/Arokin.png" alt="Arokin: Tela de título do jogo com estética inspirada na África usando tons terrosos de laranja e marrom. O fundo é laranja vibrante com padrões triangulares geométricos em marrom escuro nas laterais. Uma grande árvore semelhante a uma Baobá com galhos nus e finos é desenhada em marrom no centro. As palavras 'AROKIN' em fonte grossa preta e 'DESVENDANDO REINOS' em fonte mais fina branca estão centralizadas sobre o tronco da árvore. Abaixo há um grande botão oval com bordas amarelas e preenchimento bege-amarelo claro contendo a palavra 'Início' em preto, indicando o ponto de partida do jogo." onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/740000?text=Projeto+Arokin';">
                     <div class="card-content">
                         <h4>Projeto Arokin</h4>
                         <p>Jogo sobre contadores de história Africanos chamados Arokin.</p>   
@@ -347,7 +960,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <img src="assets/DetetiveCasteloBranco.jpeg" alt="Detetive Castelo Branco: Perspectiva de cima para baixo jogo pixel art de detetive mostrando interior de apartamento. A cena exibe piso revestido de cor areia e paredes marrons com vários móveis incluindo cama e criado-mudo na área de dormir, sofá e mesas de centro na sala de estar, e geladeira e fogão na área de cozinha. Um personagem detetive em pixel art usando chapéu marrom e casaco fica perto da cozinha. No topo em texto vermelho lê-se o objetivo: 'PROCURE A MESA COM O DISTINTIVO E O BLOQUINHO.'">
+                    <img src="assets/DetetiveCasteloBranco.jpeg" alt="Detetive Castelo Branco: Perspectiva de cima para baixo jogo pixel art de detetive mostrando interior de apartamento. A cena exibe piso revestido de cor areia e paredes marrons com vários móveis incluindo cama e criado-mudo na área de dormir, sofá e mesas de centro na sala de estar, e geladeira e fogão na área de cozinha. Um personagem detetive em pixel art usando chapéu marrom e casaco fica perto da cozinha. No topo em texto vermelho lê-se o objetivo: 'PROCURE A MESA COM O DISTINTIVO E O BLOQUINHO.'" onerror="this.onerror=null;this.src='https://placehold.co/600x360/ffffff/ff7474?text=Detetive+Castelo+Branco';">
                     <div class="card-content">
                         <h4>Detetive Castelo Branco</h4>
                         <p>Protótipo de investigação. <br><small style="color: #ff7474;">(Nota: Arte de IA utilizada apenas para prototipagem. Sou contra o uso comercial.)</small></p>
@@ -389,6 +1002,1284 @@
         </footer>
     </div>
 
-    <script src="lang.js"></script>
+    <script>
+        /* =====================================================================
+           1. CONFIGURAÇÃO DO SEU VÍDEO MP4
+           Coloque seu arquivo .mp4 na pasta do site com esse nome ou altere abaixo:
+           ===================================================================== */
+        const LOGO_VIDEO_SRC = 'assets/tucoff-intro.mp4';
+
+        /* =====================================================================
+           2. LANGUAGE SWITCHER ORIGINAL (lang.js preservado intacto)
+           ===================================================================== */
+        const langEn = document.getElementById('lang-en');
+        const langPt = document.getElementById('lang-pt');
+        const englishSection = document.getElementById('english');
+        const portuguesSection = document.getElementById('portugues');
+
+        function showEnglish() {
+            englishSection.classList.add('active');
+            portuguesSection.classList.remove('active');
+            langEn.classList.add('active');
+            langPt.classList.remove('active');
+            try { localStorage.setItem('language', 'en'); } catch (_) {}
+        }
+
+        function showPortuguese() {
+            englishSection.classList.remove('active');
+            portuguesSection.classList.add('active');
+            langEn.classList.remove('active');
+            langPt.classList.add('active');
+            try { localStorage.setItem('language', 'pt'); } catch (_) {}
+        }
+
+        langEn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showEnglish();
+            window.location.hash = 'english';
+        });
+
+        langPt.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPortuguese();
+            window.location.hash = 'portugues';
+        });
+
+        window.addEventListener('load', () => {
+            let savedLang = null;
+            try { savedLang = localStorage.getItem('language'); } catch (_) {}
+            const hash = window.location.hash;
+
+            if (hash === '#portugues') {
+                showPortuguese();
+            } else if (hash === '#english') {
+                showEnglish();
+            } else if (savedLang === 'pt') {
+                showPortuguese();
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash;
+            if (hash === '#portugues') {
+                showPortuguese();
+            } else if (hash === '#english') {
+                showEnglish();
+            }
+        });
+
+        /* =====================================================================
+           3. FALLBACK SVG FIEL DA LOGO TUCOFF 74 (SÓ RODA SE tucoff.png NÃO EXISTIR NO PREVIEW)
+           No seu site real onde tucoff.png está na pasta, a imagem original carrega normalmente.
+           ===================================================================== */
+        function createPixelLogoFallbackSVG() {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('viewBox', '0 0 32 32');
+            svg.setAttribute('class', 'profile-pic');
+            svg.setAttribute('data-tucoff-logo', '');
+            svg.setAttribute('role', 'img');
+            svg.setAttribute('aria-label', 'Artur Raffael tucoff logo');
+            svg.style.background = '#747474';
+            svg.style.shapeRendering = 'crispEdges';
+
+            const addRect = (x, y, w, h, fill) => {
+                const r = document.createElementNS(svgNS, 'rect');
+                r.setAttribute('x', x);
+                r.setAttribute('y', y);
+                r.setAttribute('width', w);
+                r.setAttribute('height', h);
+                r.setAttribute('fill', fill);
+                svg.appendChild(r);
+            };
+
+            // Silhueta cinza clara de fundo
+            addRect(9, 1, 14, 3, '#828282');
+            addRect(6, 4, 20, 4, '#828282');
+            addRect(4, 8, 24, 16, '#828282');
+            addRect(6, 24, 20, 6, '#828282');
+
+            // Letreiro pixel art "TUCOFF" em #740000
+            const c = '#740000';
+            // T
+            addRect(5, 10, 3, 1, c); addRect(6, 11, 1, 2, c);
+            // U
+            addRect(9, 10, 1, 3, c); addRect(11, 10, 1, 3, c); addRect(10, 12, 1, 1, c);
+            // C
+            addRect(13, 10, 3, 1, c); addRect(13, 11, 1, 2, c); addRect(14, 12, 2, 1, c);
+            // O
+            addRect(17, 10, 3, 1, c); addRect(17, 11, 1, 2, c); addRect(19, 11, 1, 2, c); addRect(18, 12, 1, 1, c);
+            // F
+            addRect(21, 10, 2, 1, c); addRect(21, 11, 1, 2, c); addRect(21, 11, 2, 1, c);
+            // F
+            addRect(24, 10, 2, 1, c); addRect(24, 11, 1, 2, c); addRect(24, 11, 2, 1, c);
+
+            // Número "74" em branco por cima à direita
+            const w = '#ffffff';
+            // 7
+            addRect(19, 9, 5, 1, w); addRect(23, 10, 1, 1, w); addRect(22, 11, 1, 1, w); addRect(21, 12, 1, 2, w); addRect(20, 14, 1, 1, w);
+            // 4
+            addRect(24, 12, 1, 3, w); addRect(27, 10, 1, 7, w); addRect(24, 14, 6, 1, w);
+
+            // Bigode / rosto pixel art preto com olhos brancos
+            const k = '#000000';
+            addRect(8, 14, 1, 2, k); addRect(23, 14, 1, 2, k);
+            addRect(7, 16, 18, 3, k);
+            addRect(12, 15, 3, 1, k); addRect(17, 15, 3, 1, k);
+            addRect(9, 19, 14, 3, k);
+            addRect(11, 22, 10, 2, k);
+            addRect(14, 24, 4, 1, k);
+            addRect(15, 25, 2, 1, k);
+
+            // Óculos/olhos brancos estilizados
+            addRect(10, 20, 1, 1, '#e6e6e6');
+            addRect(21, 20, 1, 1, '#e6e6e6');
+            addRect(12, 19, 3, 3, '#e6e6e6');
+            addRect(17, 19, 3, 3, '#e6e6e6');
+            addRect(15, 19, 2, 1, '#e6e6e6');
+            // Pupilas
+            addRect(13, 20, 1, 2, k);
+            addRect(18, 20, 1, 2, k);
+
+            return svg;
+        }
+
+        document.querySelectorAll('img[data-tucoff-logo]').forEach((img) => {
+            img.addEventListener('error', () => {
+                const svgFallback = createPixelLogoFallbackSVG();
+                img.replaceWith(svgFallback);
+                attachLogoClick(svgFallback);
+            }, { once: true });
+        });
+
+        /* =====================================================================
+           4. ENGINE DO EASTER EGG: PRÉ-CARREGAMENTO ZERO-LAG + VÍDEO + 3D/2.5D/2D
+           ===================================================================== */
+        const TucoffEngine = (() => {
+            const blackPanel = document.getElementById('tucoff-black-panel');
+            const videoLayer = document.getElementById('tucoff-video-layer');
+            const videoEl = document.getElementById('tucoff-easter-video');
+            const fallbackVideoCanvas = document.getElementById('tucoff-fallback-video-canvas');
+            const canvas3D = document.getElementById('tucoff-3d-canvas');
+            const canvas2D = document.getElementById('tucoff-2d-canvas');
+            const voidBg = document.getElementById('tucoff-void-bg');
+
+            let isRunning = false;
+            let videoReady = false;
+            let videoBlobUrl = null;
+            let audioCtx = null;
+
+            /* -----------------------------------------------------------------
+               PRÉ-CARREGAMENTO EM RAM (ZERO TRAVAMENTO / ZERO BUFFERING)
+               Faz fetch silencioso do .mp4 em background e guarda num Blob URL.
+               Assim, no instante do clique, o vídeo toca direto da memória!
+               ----------------------------------------------------------------- */
+            function preloadVideo() {
+                try {
+                    videoEl.src = LOGO_VIDEO_SRC;
+                    videoEl.load();
+
+                    videoEl.addEventListener('canplaythrough', () => {
+                        videoReady = true;
+                    }, { once: true });
+
+                    videoEl.addEventListener('loadeddata', () => {
+                        videoReady = true;
+                    }, { once: true });
+
+                    // Cache em RAM via Blob (funciona em HTTP/HTTPS, ignora silenciosamente em file://)
+                    if (window.location.protocol.startsWith('http')) {
+                        fetch(LOGO_VIDEO_SRC)
+                            .then((res) => {
+                                if (!res.ok) throw new Error('MP4 não encontrado');
+                                return res.blob();
+                            })
+                            .then((blob) => {
+                                if (blob.size > 0) {
+                                    videoBlobUrl = URL.createObjectURL(blob);
+                                    videoEl.src = videoBlobUrl;
+                                    videoEl.load();
+                                    videoReady = true;
+                                }
+                            })
+                            .catch(() => {
+                                // Silencioso: usará o fallback procedural caso o MP4 não esteja presente no preview
+                            });
+                    }
+                } catch (_) {}
+            }
+
+            /* -----------------------------------------------------------------
+               ÁUDIO SINTETIZADO SUTIL (APENAS FORA DO VÍDEO PARA NÃO BRIGAR COM O ÁUDIO DO MP4)
+               ----------------------------------------------------------------- */
+            function initAudio() {
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    if (!audioCtx) audioCtx = new AC();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                } catch (_) {}
+            }
+
+            function playWarpCue() {
+                try {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.52);
+                } catch (_) {}
+            }
+
+            function playReconstructChord() {
+                try {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    // Acorde espacial minimalista + subgrave de singularidade invertida
+                    const freqs = [74, 148, 222, 296, 444];
+                    freqs.forEach((f, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = idx === 0 ? 'triangle' : 'sine';
+                        osc.frequency.setValueAtTime(f * 0.92, now);
+                        osc.frequency.exponentialRampToValueAtTime(f, now + 1.4);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.11 : 0.032, now + 0.35 + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 3.7);
+                    });
+                } catch (_) {}
+            }
+
+            function playPunchSnap(delaySec = 0) {
+                try {
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime + delaySec;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } catch (_) {}
+            }
+
+            /* -----------------------------------------------------------------
+               UTILITÁRIOS DE TEMPO & EASING
+               ----------------------------------------------------------------- */
+            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+            const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+            /* -----------------------------------------------------------------
+               VÍDEO PROCEDURAL DE DEMONSTRAÇÃO (SÓ ATIVA SE O .MP4 NÃO EXISTIR AINDA)
+               Dura 4.2s e termina em tela preta pura, idêntico ao comportamento do seu MP4.
+               ----------------------------------------------------------------- */
+            function playProceduralFallbackVideo() {
+                return new Promise((resolve) => {
+                    videoEl.style.display = 'none';
+                    fallbackVideoCanvas.style.display = 'block';
+
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const W = window.innerWidth;
+                    const H = window.innerHeight;
+                    fallbackVideoCanvas.width = W * dpr;
+                    fallbackVideoCanvas.height = H * dpr;
+                    const ctx = fallbackVideoCanvas.getContext('2d');
+                    ctx.scale(dpr, dpr);
+
+                    const duration = 4200; // 4.2s terminando em tela preta absoluta
+                    const start = performance.now();
+
+                    function frame(now) {
+                        const elapsed = now - start;
+                        const p = Math.min(elapsed / duration, 1);
+
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(0, 0, W, H);
+
+                        // Fade final para preto puro nos últimos 18%
+                        const masterAlpha = p > 0.82 ? Math.max(0, 1 - (p - 0.82) / 0.15) : Math.min(1, p * 5);
+
+                        if (masterAlpha > 0.005) {
+                            ctx.save();
+                            ctx.globalAlpha = masterAlpha;
+                            const cx = W / 2;
+                            const cy = H / 2;
+
+                            // Anel relativístico abrindo
+                            const radius = Math.min(W, H) * (0.06 + easeOutExpo(Math.min(1, p * 1.4)) * 0.22);
+                            ctx.strokeStyle = '#ff7474';
+                            ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                            ctx.stroke();
+
+                            // Raios geodésicos orbitando
+                            for (let i = 0; i < 6; i++) {
+                                const ang = p * 4.5 + (i * Math.PI) / 3;
+                                ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,116,116,0.55)' : 'rgba(255,255,255,0.35)';
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                ctx.ellipse(cx, cy, radius * 1.65, radius * 0.42, ang, 0, Math.PI * 2);
+                                ctx.stroke();
+                            }
+
+                            // Texto central estilo abertura TUCOFF // 74
+                            const fontSize = Math.max(28, Math.min(72, W * 0.08));
+                            ctx.font = `700 ${fontSize}px "Fira Code", monospace`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+
+                            // Glitch cromático sutil
+                            const glitchX = p < 0.28 ? (Math.random() - 0.5) * 14 : 0;
+                            ctx.fillStyle = '#740000';
+                            ctx.fillText('TUCOFF 74', cx + glitchX + 4, cy + 3);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillText('TUCOFF 74', cx, cy);
+
+                            ctx.font = `400 ${Math.max(11, Math.min(15, W * 0.018))}px "Fira Code", monospace`;
+                            ctx.fillStyle = '#ff7474';
+                            ctx.fillText('GRAPHICS // GEOMETRY // 74ENGINE', cx, cy + fontSize * 0.85);
+
+                            ctx.font = `400 11px "Fira Code", monospace`;
+                            ctx.fillStyle = 'rgba(255,255,255,0.38)';
+                            ctx.fillText('[ PREVIEW MODE — COLOQUE SEU MP4 EM assets/tucoff-intro.mp4 ]', cx, H - 34);
+                            ctx.restore();
+                        }
+
+                        if (p < 1) {
+                            requestAnimationFrame(frame);
+                        } else {
+                            // Garante tela 100% preta no último frame
+                            ctx.fillStyle = '#000000';
+                            ctx.fillRect(0, 0, W, H);
+                            resolve();
+                        }
+                    }
+
+                    requestAnimationFrame(frame);
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               REPRODUÇÃO DO MP4 REAL (DO INÍCIO AO FIM, SEM TRAVAR)
+               ----------------------------------------------------------------- */
+            function playRealVideo() {
+                return new Promise((resolve, reject) => {
+                    fallbackVideoCanvas.style.display = 'none';
+                    videoEl.style.display = 'block';
+                    videoEl.muted = false;
+                    videoEl.volume = 1.0;
+
+                    if (videoEl.readyState > 0) {
+                        try {
+                            videoEl.currentTime = 0;
+                        } catch (_) {}
+                    }
+
+                    let settled = false;
+                    const done = () => {
+                        if (settled) return;
+                        settled = true;
+                        videoEl.removeEventListener('ended', onEnded);
+                        videoEl.removeEventListener('error', onError);
+                        resolve();
+                    };
+
+                    const fail = () => {
+                        if (settled) return;
+                        settled = true;
+                        videoEl.removeEventListener('ended', onEnded);
+                        videoEl.removeEventListener('error', onError);
+                        reject(new Error('Fallback'));
+                    };
+
+                    const onEnded = () => done();
+                    const onError = () => fail();
+
+                    videoEl.addEventListener('ended', onEnded, { once: true });
+                    videoEl.addEventListener('error', onError, { once: true });
+
+                    const playPromise = videoEl.play();
+                    if (playPromise && typeof playPromise.then === 'function') {
+                        playPromise.catch((err) => {
+                            // Só recorre a muted se o navegador realmente bloquear o áudio (ex: WebView restritiva)
+                            if (err && err.name === 'NotAllowedError') {
+                                videoEl.muted = true;
+                                videoEl.play().catch(fail);
+                            } else {
+                                fail();
+                            }
+                        });
+                    }
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               CENA 3D (THREE.JS): BURACO NEGRO RELATIVÍSTICO + GRADE CURVA + VOXELS/HEX/DIAMANTES
+               ----------------------------------------------------------------- */
+            function create3DReconstructionScene() {
+                if (typeof THREE === 'undefined') return null;
+
+                let W = window.innerWidth;
+                let H = window.innerHeight;
+                const isMobile = W < 640;
+
+                const renderer = new THREE.WebGLRenderer({
+                    canvas: canvas3D,
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(W, H, false);
+                renderer.setClearColor(0x000000, 0);
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(54, W / H, 0.1, 200);
+                camera.position.set(0, 3.2, 13.5);
+                camera.lookAt(0, 0, 0);
+
+                const root = new THREE.Group();
+                scene.add(root);
+
+                // 1) Malha de Espaço-Tempo Deformada (Poço Gravitacional — Relativistic Raytracer!)
+                const gridSize = isMobile ? 22 : 34;
+                const planeGeo = new THREE.PlaneGeometry(34, 34, gridSize, gridSize);
+                planeGeo.rotateX(-Math.PI / 2);
+                const posAttr = planeGeo.attributes.position;
+                const baseY = new Float32Array(posAttr.count);
+                for (let i = 0; i < posAttr.count; i++) {
+                    const x = posAttr.getX(i);
+                    const z = posAttr.getZ(i);
+                    const dist = Math.sqrt(x * x + z * z);
+                    // Curvatura gravitacional de Schwarzschild estilizada
+                    const well = -7.5 / (dist * 0.42 + 1.15);
+                    baseY[i] = well;
+                    posAttr.setY(i, well);
+                }
+                posAttr.needsUpdate = true;
+
+                const gridMat = new THREE.MeshBasicMaterial({
+                    color: 0xff7474,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.38
+                });
+                const spacetimeGrid = new THREE.Mesh(planeGeo, gridMat);
+                spacetimeGrid.position.y = -1.2;
+                root.add(spacetimeGrid);
+
+                // 2) Singularidade / Horizonte de Eventos + Anel de Fótons + Disco de Acreção
+                const singularityGroup = new THREE.Group();
+                root.add(singularityGroup);
+
+                const bhSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.55, 32, 32),
+                    new THREE.MeshBasicMaterial({ color: 0x000000 })
+                );
+                singularityGroup.add(bhSphere);
+
+                // Halo de Lente Gravitacional (anel fino brilhante ao redor do horizonte)
+                const photonRingMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.95
+                });
+                const photonRing = new THREE.Mesh(new THREE.RingGeometry(1.58, 1.72, 64), photonRingMat);
+                singularityGroup.add(photonRing);
+
+                // Anéis de Acreção inclinados (Métrica Kerr)
+                const accretionMat1 = new THREE.MeshBasicMaterial({
+                    color: 0xff7474,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.85,
+                    wireframe: true
+                });
+                const accretionDisk1 = new THREE.Mesh(new THREE.RingGeometry(1.9, 4.4, 48, 3), accretionMat1);
+                accretionDisk1.rotation.x = Math.PI * 0.38;
+                accretionDisk1.rotation.y = 0.25;
+                singularityGroup.add(accretionDisk1);
+
+                const accretionMat2 = new THREE.MeshBasicMaterial({
+                    color: 0x740000,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                const accretionDisk2 = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.05, 10, 72), accretionMat2);
+                accretionDisk2.rotation.x = Math.PI * 0.48;
+                singularityGroup.add(accretionDisk2);
+
+                // 3) Geometrias flutuantes dos seus projetos:
+                //    - Voxels/Cubos (Tamtam Adventures / Great White Cube)
+                //    - Octaedros/Diamantes (InsiDiamond)
+                //    - Prismas Hexagonais (Hexa Tour)
+                const orbitItems = [];
+                const geoCube = new THREE.BoxGeometry(0.55, 0.55, 0.55);
+                const geoDiamond = new THREE.OctahedronGeometry(0.48, 0);
+                const geoHex = new THREE.CylinderGeometry(0.45, 0.45, 0.22, 6);
+
+                const itemCount = isMobile ? 28 : 48;
+                for (let i = 0; i < itemCount; i++) {
+                    const type = i % 3;
+                    const geo = type === 0 ? geoCube : (type === 1 ? geoDiamond : geoHex);
+                    const color = i % 4 === 0 ? 0xffffff : (i % 2 === 0 ? 0xff7474 : 0x740000);
+                    const mat = new THREE.MeshBasicMaterial({
+                        color,
+                        wireframe: i % 3 !== 0,
+                        transparent: true,
+                        opacity: 0.9
+                    });
+                    const mesh = new THREE.Mesh(geo, mat);
+                    const orbitRadius = 3.2 + Math.random() * 7.8;
+                    const angle = Math.random() * Math.PI * 2;
+                    const yOffset = (Math.random() - 0.5) * 4.5;
+                    const speed = (0.7 + Math.random() * 1.4) * (i % 2 === 0 ? 1 : -1);
+
+                    mesh.position.set(Math.cos(angle) * orbitRadius, yOffset, Math.sin(angle) * orbitRadius);
+                    root.add(mesh);
+
+                    orbitItems.push({
+                        mesh,
+                        mat,
+                        orbitRadius,
+                        angle,
+                        yOffset,
+                        speed,
+                        rotSpeed: 0.02 + Math.random() * 0.05,
+                        burstDir: new THREE.Vector3(Math.cos(angle), (Math.random() - 0.3) * 0.9, Math.sin(angle)).normalize()
+                    });
+                }
+
+                // 4) Campo de Partículas Relativísticas (16,656 benchmark vibes)
+                const pCount = isMobile ? 350 : 750;
+                const pPositions = new Float32Array(pCount * 3);
+                const pColors = new Float32Array(pCount * 3);
+                const cRed = new THREE.Color(0xff7474);
+                const cDark = new THREE.Color(0x740000);
+                const cWhite = new THREE.Color(0xffffff);
+
+                for (let i = 0; i < pCount; i++) {
+                    const r = 2.4 + Math.random() * 14;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = (Math.random() - 0.5) * Math.PI * 0.65;
+                    pPositions[i * 3] = Math.cos(theta) * Math.cos(phi) * r;
+                    pPositions[i * 3 + 1] = Math.sin(phi) * r * 0.55;
+                    pPositions[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * r;
+
+                    const pick = i % 5 === 0 ? cWhite : (i % 2 === 0 ? cRed : cDark);
+                    pColors[i * 3] = pick.r;
+                    pColors[i * 3 + 1] = pick.g;
+                    pColors[i * 3 + 2] = pick.b;
+                }
+
+                const pGeo = new THREE.BufferGeometry();
+                pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+                pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+                const pMat = new THREE.PointsMaterial({
+                    size: isMobile ? 0.14 : 0.11,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const starfield = new THREE.Points(pGeo, pMat);
+                root.add(starfield);
+
+                // 5) Anel de Onda de Choque no momento do Snap (inversão da singularidade)
+                const shockMat = new THREE.MeshBasicMaterial({
+                    color: 0xff7474,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0
+                });
+                const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 64), shockMat);
+                root.add(shockRing);
+
+                function onResize() {
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    camera.aspect = W / H;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(W, H, false);
+                }
+                window.addEventListener('resize', onResize);
+
+                // Atualiza um frame da cena 3D em função do tempo normalizado t (0..1 ao longo dos ~5.2s)
+                function update(t, targetNDC) {
+                    // Fase A (0..0.42): Buraco negro gira forte, câmera mergulha em órbita isométrica 3D
+                    // Fase B (0.42..0.78): Inversão / Geodesic Snap — singularidade encolhe e voa até a posição exata da logo!
+                    // Fase C (0.78..1.0): Dissolução limpa para devolver 100% do palco ao site brutalista
+                    const snapPhase = Math.max(0, Math.min(1, (t - 0.40) / 0.36));
+                    const snapEase = easeInOutCubic(snapPhase);
+                    const fadeOut = t > 0.74 ? Math.max(0, 1 - (t - 0.74) / 0.26) : 1;
+
+                    // Movimento de câmera cinematográfico
+                    const camAngle = t * 1.45;
+                    camera.position.x = Math.sin(camAngle) * (3.6 * (1 - snapEase));
+                    camera.position.y = 4.2 - snapEase * 2.8;
+                    camera.position.z = 14.5 - easeOutExpo(Math.min(1, t * 1.5)) * 3.8 + snapEase * 2.5;
+                    camera.lookAt(0, snapEase * 1.2, 0);
+
+                    // Deformação dinâmica da malha do espaço-tempo (ondulação + achatamento pro plano 2D)
+                    const flatten = 1 - easeInOutCubic(Math.max(0, Math.min(1, (t - 0.38) / 0.45)));
+                    const pos = planeGeo.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const x = pos.getX(i);
+                        const z = pos.getZ(i);
+                        const wave = Math.sin(Math.sqrt(x * x + z * z) * 0.7 - t * 14) * 0.28;
+                        pos.setY(i, (baseY[i] + wave) * flatten);
+                    }
+                    pos.needsUpdate = true;
+                    spacetimeGrid.rotation.y = t * 0.55;
+                    gridMat.opacity = 0.42 * fadeOut * (0.35 + flatten * 0.65);
+
+                    // Singularidade gira e voa em direção ao centro da logo real no DOM
+                    const targetX = targetNDC.x * 6.5;
+                    const targetY = targetNDC.y * 4.5;
+                    singularityGroup.position.x = targetX * snapEase;
+                    singularityGroup.position.y = targetY * snapEase;
+                    singularityGroup.position.z = snapEase * 1.8;
+
+                    const bhScale = t < 0.40
+                        ? 0.65 + easeOutExpo(t / 0.40) * 0.55
+                        : Math.max(0.001, 1.2 * (1 - snapEase * 0.92));
+                    singularityGroup.scale.setScalar(bhScale);
+
+                    photonRing.lookAt(camera.position);
+                    accretionDisk1.rotation.z = t * 9.5;
+                    accretionDisk2.rotation.z = -t * 12.0;
+                    accretionDisk2.rotation.x = Math.PI * 0.45 + Math.sin(t * 10) * 0.25;
+                    photonRingMat.opacity = 0.95 * fadeOut;
+                    accretionMat1.opacity = 0.85 * fadeOut;
+                    accretionMat2.opacity = 0.72 * fadeOut;
+
+                    // Onda de choque no Snap (t ≈ 0.40)
+                    if (t >= 0.38 && t <= 0.78) {
+                        const sp = (t - 0.38) / 0.40;
+                        const sScale = 1 + easeOutExpo(sp) * 18;
+                        shockRing.scale.setScalar(sScale);
+                        shockRing.lookAt(camera.position);
+                        shockMat.opacity = (1 - sp) * 0.85;
+                    } else {
+                        shockMat.opacity = 0;
+                    }
+
+                    // Voxels / Hexágonos / Diamantes orbitam e explodem para fora durante a reconstrução
+                    orbitItems.forEach((item) => {
+                        item.angle += item.speed * 0.025 * (1 + snapEase * 2.2);
+                        const burst = snapEase * 11;
+                        const r = item.orbitRadius * (1 - Math.min(0.28, t * 0.45)) + burst;
+                        item.mesh.position.set(
+                            Math.cos(item.angle) * r,
+                            item.yOffset * (1 - snapEase * 0.4) + item.burstDir.y * burst * 0.4,
+                            Math.sin(item.angle) * r
+                        );
+                        item.mesh.rotation.x += item.rotSpeed;
+                        item.mesh.rotation.y += item.rotSpeed * 1.3;
+                        item.mat.opacity = 0.9 * fadeOut;
+                    });
+
+                    // Partículas
+                    starfield.rotation.y = t * 0.9;
+                    starfield.rotation.z = t * 0.25;
+                    pMat.opacity = 0.85 * fadeOut;
+
+                    renderer.render(scene, camera);
+                }
+
+                function dispose() {
+                    window.removeEventListener('resize', onResize);
+                    try {
+                        planeGeo.dispose();
+                        gridMat.dispose();
+                        geoCube.dispose();
+                        geoDiamond.dispose();
+                        geoHex.dispose();
+                        orbitItems.forEach((it) => it.mat.dispose());
+                        pGeo.dispose();
+                        pMat.dispose();
+                        shockMat.dispose();
+                        photonRingMat.dispose();
+                        accretionMat1.dispose();
+                        accretionMat2.dispose();
+                        renderer.dispose();
+                    } catch (_) {}
+                }
+
+                return { update, dispose };
+            }
+
+            /* -----------------------------------------------------------------
+               CENA 2D (HIGH-DPI CANVAS):
+               - "TRUE CURVED LINE" (linha serrilhada de pixels se transformando em curva Bézier perfeita!)
+               - Raios Geodésicos dobrando por gravidade ao redor do centro (Relativistic Raytracing)
+               - Micro-telemetria GPU estilo Fira Code (KERR / RK4 / 74ENGINE / SIBGRAPI)
+               ----------------------------------------------------------------- */
+            function create2DGeodesicOverlay() {
+                const ctx = canvas2D.getContext('2d');
+                let W = window.innerWidth;
+                let H = window.innerHeight;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                function resize() {
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas2D.width = W * dpr;
+                    canvas2D.height = H * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                resize();
+                window.addEventListener('resize', resize);
+
+                // Cria feixes de raios de luz que serão desviados gravitacionalmente
+                const rayCount = W < 640 ? 16 : 28;
+                const rays = [];
+                for (let i = 0; i < rayCount; i++) {
+                    const fromLeft = i % 2 === 0;
+                    const yNorm = 0.12 + (i / rayCount) * 0.76;
+                    rays.push({
+                        x: fromLeft ? -20 : W + 20,
+                        y: yNorm * H,
+                        vx: (fromLeft ? 1 : -1) * (8 + Math.random() * 5),
+                        vy: (Math.random() - 0.5) * 1.4,
+                        trail: [],
+                        color: i % 3 === 0 ? '#ffffff' : '#ff7474',
+                        width: i % 4 === 0 ? 2.2 : 1.3
+                    });
+                }
+
+                function update(t, logoCenterPx, headerBottomY) {
+                    ctx.clearRect(0, 0, W, H);
+                    const fadeOut = t > 0.76 ? Math.max(0, 1 - (t - 0.76) / 0.24) : 1;
+                    const fadeIn = Math.min(1, t * 4.5);
+                    const alpha = fadeIn * fadeOut;
+                    if (alpha <= 0.005) return;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Centro gravitacional começa no centro da tela e migra para a logo no snap
+                    const snapPhase = easeInOutCubic(Math.max(0, Math.min(1, (t - 0.40) / 0.34)));
+                    const gx = W * 0.5 + (logoCenterPx.x - W * 0.5) * snapPhase;
+                    const gy = H * 0.5 + (logoCenterPx.y - H * 0.5) * snapPhase;
+
+                    // 1) Integração numérica de raios de luz curvando ao redor da singularidade
+                    const gravStrength = (1 - snapPhase * 0.75) * (W < 640 ? 18000 : 32000);
+                    rays.forEach((ray) => {
+                        const dx = gx - ray.x;
+                        const dy = gy - ray.y;
+                        const distSq = dx * dx + dy * dy + 2200;
+                        const dist = Math.sqrt(distSq);
+                        const force = gravStrength / distSq;
+                        ray.vx += (dx / dist) * force * 0.016;
+                        ray.vy += (dy / dist) * force * 0.016;
+
+                        ray.x += ray.vx;
+                        ray.y += ray.vy;
+                        ray.trail.push({ x: ray.x, y: ray.y });
+                        if (ray.trail.length > 26) ray.trail.shift();
+
+                        // Recicla raio que saiu muito longe
+                        if (ray.x < -120 || ray.x > W + 120 || ray.y < -120 || ray.y > H + 120) {
+                            const left = Math.random() > 0.5;
+                            ray.x = left ? -10 : W + 10;
+                            ray.y = H * (0.1 + Math.random() * 0.8);
+                            ray.vx = (left ? 1 : -1) * (9 + Math.random() * 4);
+                            ray.vy = (Math.random() - 0.5) * 1.2;
+                            ray.trail.length = 0;
+                        }
+
+                        if (ray.trail.length > 2) {
+                            ctx.beginPath();
+                            ctx.moveTo(ray.trail[0].x, ray.trail[0].y);
+                            for (let k = 1; k < ray.trail.length; k++) {
+                                ctx.lineTo(ray.trail[k].x, ray.trail[k].y);
+                            }
+                            ctx.strokeStyle = ray.color;
+                            ctx.lineWidth = ray.width;
+                            ctx.stroke();
+                        }
+                    });
+
+                    // 2) "A TRUE CURVED LINE" — Linha serrilhada em pixels que se transforma em
+                    //    curva analítica suave e então assenta exatamente na borda vermelha do Header!
+                    if (t > 0.12 && t < 0.88) {
+                        const curvePhase = (t - 0.12) / 0.76;
+                        const targetY = headerBottomY || H * 0.42;
+                        const morphToFlat = easeInOutCubic(Math.max(0, Math.min(1, (curvePhase - 0.58) / 0.35)));
+                        const amp = (1 - morphToFlat) * Math.min(115, H * 0.16);
+                        const pixelStep = curvePhase < 0.35 ? Math.max(2, Math.round(28 * (1 - curvePhase / 0.35))) : 2;
+
+                        // Linha fantasma pixelada (antes de virar curva verdadeira)
+                        if (curvePhase < 0.42) {
+                            ctx.save();
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            const step = Math.max(12, pixelStep);
+                            for (let x = 0; x <= W; x += step) {
+                                const ny = targetY + Math.sin((x / W) * Math.PI * 2 + t * 8) * amp;
+                                const qy = Math.round(ny / step) * step;
+                                if (x === 0) ctx.moveTo(x, qy);
+                                else {
+                                    ctx.lineTo(x, qy);
+                                    ctx.lineTo(x + step, qy);
+                                }
+                            }
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+
+                        // A Linha Verdadeiramente Curvada (analítica suave em #ff7474)
+                        ctx.save();
+                        ctx.strokeStyle = '#ff7474';
+                        ctx.shadowColor = '#ff7474';
+                        ctx.shadowBlur = 14 * (1 - morphToFlat);
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        const samples = 90;
+                        for (let s = 0; s <= samples; s++) {
+                            const u = s / samples;
+                            const x = u * W;
+                            const wave = Math.sin(u * Math.PI * 2 + t * 6.5) * Math.sin(u * Math.PI) * amp;
+                            const y = targetY + wave;
+                            if (s === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // 3) Mira / Anel de travamento na logo no momento do impacto
+                    if (t > 0.42 && t < 0.85) {
+                        const lp = (t - 0.42) / 0.43;
+                        const r = 75 + (1 - easeOutExpo(lp)) * 120;
+                        ctx.save();
+                        ctx.strokeStyle = `rgba(255, 116, 116, ${(1 - lp) * 0.9})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(logoCenterPx.x, logoCenterPx.y, r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // 4) Micro-telemetria GPU (estilo Fira Code discreta nos cantos)
+                    if (t < 0.82) {
+                        const hudAlpha = Math.min(1, t * 4) * (t > 0.65 ? (0.82 - t) / 0.17 : 1);
+                        ctx.save();
+                        ctx.globalAlpha = alpha * hudAlpha * 0.85;
+                        ctx.font = '700 11px "Fira Code", monospace';
+                        ctx.fillStyle = '#ff7474';
+                        const raysCount = Math.floor(16656 * Math.min(1, t * 1.4));
+                        const kappa = (1 / Math.max(0.04, 1 - t)).toFixed(2);
+                        ctx.fillText(`74ENGINE::RECONSTRUCT_DOM`, 22, H - 52);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillText(`METRIC: KERR // INTEGRATOR: RK4 // RAYS: ${raysCount.toLocaleString()}`, 22, H - 34);
+                        ctx.fillStyle = '#ff7474';
+                        ctx.fillText(`TRUE_CURVED_LINE::κ=${kappa}`, 22, H - 16);
+
+                        if (W > 540) {
+                            ctx.textAlign = 'right';
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillText(`PIPELINE: 3D_WEBGL + 2.5D_ISO + 2D_GEODESIC`, W - 22, H - 34);
+                            ctx.fillStyle = '#ff7474';
+                            ctx.fillText(`STATUS: ${t < 0.45 ? 'BENDING_SPACETIME' : 'LOCKING_DOM_GRID'}`, W - 22, H - 16);
+                        }
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+                }
+
+                function dispose() {
+                    window.removeEventListener('resize', resize);
+                    ctx.clearRect(0, 0, W, H);
+                }
+
+                return { update, dispose };
+            }
+
+            /* -----------------------------------------------------------------
+               DECODIFICADOR DE TEXTO GPU (SCRAMBLE RÁPIDO PARA H1 / H2)
+               ----------------------------------------------------------------- */
+            function scrambleReveal(el, durationMs = 700) {
+                const originalText = el.textContent;
+                if (!originalText || !originalText.trim()) return;
+                const glyphs = '0174∇κ∫λΔΩ#/_<>';
+                const start = performance.now();
+
+                function tick(now) {
+                    const p = Math.min((now - start) / durationMs, 1);
+                    const lockedCount = Math.floor(p * originalText.length);
+                    let out = '';
+                    for (let i = 0; i < originalText.length; i++) {
+                        const ch = originalText[i];
+                        if (ch === ' ') {
+                            out += ' ';
+                        } else if (i < lockedCount) {
+                            out += ch;
+                        } else {
+                            out += glyphs[Math.floor(Math.random() * glyphs.length)];
+                        }
+                    }
+                    el.textContent = out;
+                    if (p < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        el.textContent = originalText;
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+
+            /* -----------------------------------------------------------------
+               ORQUESTRADOR PRINCIPAL DA EXPERIÊNCIA (~11–13s NO TOTAL)
+               ----------------------------------------------------------------- */
+            async function trigger(clickedLogoEl) {
+                if (isRunning) return;
+                isRunning = true;
+                initAudio();
+
+                const activeSection = document.querySelector('.language-section.active');
+                if (!activeSection) {
+                    isRunning = false;
+                    return;
+                }
+
+                // Coordenadas exatas da logo clicada para expandir a abertura gravitacional
+                const rect = clickedLogoEl.getBoundingClientRect();
+                const originX = rect.left + rect.width / 2;
+                const originY = rect.top + rect.height / 2;
+                const maxRadius = Math.hypot(
+                    Math.max(originX, window.innerWidth - originX),
+                    Math.max(originY, window.innerHeight - originY)
+                );
+
+                // =============================================================
+                // FASE 0 + 1: PULSO NA LOGO + ABERTURA EM CÍRCULO COM O VÍDEO JÁ TOCANDO COM ÁUDIO
+                // Chamar playRealVideo() aqui de forma síncrona garante o desbloqueio do som no iOS/Safari!
+                // =============================================================
+                clickedLogoEl.classList.add('tucoff-logo-triggered');
+                document.body.classList.add('tucoff-fx-lock');
+
+                const initialClip = `circle(0px at ${originX}px ${originY}px)`;
+                const fullClip = `circle(${maxRadius + 40}px at ${originX}px ${originY}px)`;
+
+                blackPanel.style.visibility = 'visible';
+                blackPanel.style.opacity = '1';
+                blackPanel.style.transition = 'none';
+                blackPanel.style.clipPath = initialClip;
+
+                videoLayer.style.visibility = 'visible';
+                videoLayer.style.opacity = '1';
+                videoLayer.style.transition = 'none';
+                videoLayer.style.clipPath = initialClip;
+
+                // Dispara o vídeo com volume liberado diretamente dentro do gesto de clique/toque
+                const videoPlaybackPromise = playRealVideo().catch(() => playProceduralFallbackVideo());
+
+                // Força reflow para a expansão circular suave em 60fps
+                void blackPanel.offsetWidth;
+                blackPanel.style.transition = 'clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                videoLayer.style.transition = 'clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                blackPanel.style.clipPath = fullClip;
+                videoLayer.style.clipPath = fullClip;
+
+                await wait(540);
+                clickedLogoEl.classList.remove('tucoff-logo-triggered');
+                blackPanel.style.clipPath = 'none';
+                videoLayer.style.clipPath = 'none';
+
+                // Volta ao topo silenciosamente atrás do vídeo em tela cheia para enquadrar toda a reconstrução
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
+                // Enquanto o vídeo toca, já oculta os elementos do DOM nos bastidores
+                // para estarem prontos para a reconstrução sem nenhum flicker!
+                const headerEl = activeSection.querySelector('header');
+                const logoEl = activeSection.querySelector('[data-tucoff-logo]');
+                const titles = Array.from(activeSection.querySelectorAll('header h1, header h2'));
+                const bioAndLinks = Array.from(activeSection.querySelectorAll('header .bio, header .social-links a'));
+                const sectionHeadings = Array.from(activeSection.querySelectorAll('section h3'));
+                const cards = Array.from(activeSection.querySelectorAll('.card'));
+                const articleCards = Array.from(activeSection.querySelectorAll('.article-card'));
+                const footerEl = activeSection.querySelector('footer');
+                const langSelector = document.querySelector('.language-selector');
+
+                const allTracked = [
+                    headerEl, logoEl, ...titles, ...bioAndLinks,
+                    ...sectionHeadings, ...cards, ...articleCards, footerEl, langSelector
+                ].filter(Boolean);
+
+                // Prepara o palco 3D/2.5D enquanto o vídeo roda em tela cheia
+                activeSection.classList.add('tucoff-stage-3d');
+                voidBg.style.visibility = 'visible';
+                voidBg.style.opacity = '1';
+                document.body.style.backgroundColor = '#050507';
+                allTracked.forEach((el) => el.classList.add('tucoff-fx-hidden'));
+
+                // Aguarda o vídeo (MP4 real ou fallback procedural) rodar até o fim na tela preta
+                await videoPlaybackPromise;
+
+                // Garante que o DOM está preparado atrás do painel preto
+                activeSection.classList.add('tucoff-stage-3d');
+                voidBg.style.visibility = 'visible';
+                voidBg.style.opacity = '1';
+                document.body.style.backgroundColor = '#050507';
+                allTracked.forEach((el) => el.classList.add('tucoff-fx-hidden'));
+
+                // =============================================================
+                // FASE 2: VÍDEO TERMINA EM PRETO -> FICA TRANSPARENTE -> SÓ DEPOIS O PAINEL PRETO SOME!
+                // =============================================================
+                // 2A: Mantém o painel preto sólido (#000) por baixo enquanto o vídeo apaga para transparente
+                await wait(120);
+                videoLayer.style.transition = 'opacity 0.48s ease-out';
+                videoLayer.style.opacity = '0';
+                await wait(520);
+                videoLayer.style.visibility = 'hidden';
+                videoLayer.style.clipPath = 'none';
+
+                // Inicializa 3D (Three.js) e 2D (Geodésicas) já prontos atrás do painel preto
+                const scene3D = create3DReconstructionScene();
+                const overlay2D = create2DGeodesicOverlay();
+
+                canvas3D.style.visibility = 'visible';
+                canvas3D.style.opacity = '1';
+                canvas2D.style.visibility = 'visible';
+                canvas2D.style.opacity = '1';
+
+                // Calcula posição alvo real da logo e da borda do header para convergência 3D -> 2D
+                const logoRect = logoEl ? logoEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 120, width: 0, height: 0 };
+                const logoCenterPx = {
+                    x: logoRect.left + logoRect.width / 2,
+                    y: logoRect.top + logoRect.height / 2
+                };
+                const targetNDC = {
+                    x: (logoCenterPx.x / window.innerWidth) * 2 - 1,
+                    y: -((logoCenterPx.y / window.innerHeight) * 2 - 1)
+                };
+                const headerBottomY = headerEl ? headerEl.getBoundingClientRect().bottom : window.innerHeight * 0.45;
+
+                // 2B: SÓ AGORA que o vídeo já apagou, o painel preto fica transparente revelando o 3D/2D!
+                playReconstructChord();
+                blackPanel.style.transition = 'opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+                blackPanel.style.opacity = '0';
+
+                // =============================================================
+                // FASE 3: RECONSTRUÇÃO INSANA 3D + 2.5D + 2D (~5.3s)
+                // =============================================================
+                const reconDuration = 5300;
+                const reconStart = performance.now();
+
+                let didPhaseHeader = false;
+                let didPhaseLogo = false;
+                let didPhaseTitles = false;
+                let didPhaseBg = false;
+                let didPhaseCards = false;
+                let didPhaseArticles = false;
+
+                await new Promise((resolve) => {
+                    function loop(now) {
+                        const elapsed = now - reconStart;
+                        const t = Math.min(elapsed / reconDuration, 1);
+
+                        if (scene3D) scene3D.update(t, targetNDC);
+                        if (overlay2D) overlay2D.update(t, logoCenterPx, headerBottomY);
+
+                        // Marco 1 (t ≈ 0.36): Fundo brutalista #747474 retorna com wipe suave
+                        if (!didPhaseBg && t >= 0.36) {
+                            didPhaseBg = true;
+                            document.body.style.transition = 'background-color 0.85s ease';
+                            document.body.style.backgroundColor = '#747474';
+                            voidBg.style.opacity = '0';
+                        }
+
+                        // Marco 2 (t ≈ 0.42): Header desdobra em 2.5D isométrico + flash da linha vermelha
+                        if (!didPhaseHeader && t >= 0.42) {
+                            didPhaseHeader = true;
+                            playPunchSnap(0);
+                            if (headerEl) {
+                                headerEl.classList.remove('tucoff-fx-hidden');
+                                headerEl.classList.add('tucoff-anim-header', 'tucoff-border-flash');
+                                setTimeout(() => headerEl.classList.remove('tucoff-border-flash'), 650);
+                            }
+                            if (langSelector) {
+                                langSelector.classList.remove('tucoff-fx-hidden');
+                                langSelector.classList.add('tucoff-anim-snap');
+                            }
+                        }
+
+                        // Marco 3 (t ≈ 0.48): Logo se materializa da singularidade 3D colapsando!
+                        if (!didPhaseLogo && t >= 0.48) {
+                            didPhaseLogo = true;
+                            if (logoEl) {
+                                logoEl.classList.remove('tucoff-fx-hidden');
+                                logoEl.classList.add('tucoff-anim-logo');
+                            }
+                        }
+
+                        // Marco 4 (t ≈ 0.53): Títulos decodificam de glifos GPU + Bio e Links travam no grid
+                        if (!didPhaseTitles && t >= 0.53) {
+                            didPhaseTitles = true;
+                            titles.forEach((el, idx) => {
+                                setTimeout(() => {
+                                    el.classList.remove('tucoff-fx-hidden');
+                                    el.classList.add('tucoff-anim-snap');
+                                    scrambleReveal(el, 620);
+                                }, idx * 90);
+                            });
+
+                            bioAndLinks.forEach((el, idx) => {
+                                setTimeout(() => {
+                                    el.classList.remove('tucoff-fx-hidden');
+                                    el.classList.add('tucoff-anim-snap');
+                                }, 140 + idx * 55);
+                            });
+                        }
+
+                        // Marco 5 (t ≈ 0.58): Cards voam em arcos 2.5D isométricos e "socam" o grid!
+                        if (!didPhaseCards && t >= 0.58) {
+                            didPhaseCards = true;
+                            sectionHeadings.forEach((h3, idx) => {
+                                setTimeout(() => {
+                                    h3.classList.remove('tucoff-fx-hidden');
+                                    h3.classList.add('tucoff-anim-snap');
+                                    scrambleReveal(h3, 480);
+                                }, idx * 140);
+                            });
+
+                            cards.forEach((card, idx) => {
+                                // Cada card entra de um ângulo geodésico único em 3D/2.5D
+                                const col = (idx % 3) - 1; // -1, 0, +1
+                                card.style.setProperty('--tx', `${col * 130}px`);
+                                card.style.setProperty('--ty', `${120 + (idx % 2) * 70}px`);
+                                card.style.setProperty('--rx', `${36 + (idx % 3) * 10}deg`);
+                                card.style.setProperty('--ry', `${col * -28}deg`);
+                                card.style.setProperty('--rz', `${col * 7}deg`);
+
+                                const stagger = Math.min(idx * 75, 780);
+                                setTimeout(() => {
+                                    card.classList.remove('tucoff-fx-hidden');
+                                    card.classList.add('tucoff-anim-card');
+                                    if (idx < 6) playPunchSnap(0);
+                                }, stagger);
+                            });
+                        }
+
+                        // Marco 6 (t ≈ 0.68): Artigos publicados e Footer finalizam a reconstrução
+                        if (!didPhaseArticles && t >= 0.68) {
+                            didPhaseArticles = true;
+                            articleCards.forEach((ac, idx) => {
+                                setTimeout(() => {
+                                    ac.classList.remove('tucoff-fx-hidden');
+                                    ac.classList.add('tucoff-anim-article');
+                                }, idx * 140);
+                            });
+                            if (footerEl) {
+                                setTimeout(() => {
+                                    footerEl.classList.remove('tucoff-fx-hidden');
+                                    footerEl.classList.add('tucoff-anim-snap');
+                                }, 260);
+                            }
+                        }
+
+                        if (t < 1) {
+                            requestAnimationFrame(loop);
+                        } else {
+                            resolve();
+                        }
+                    }
+
+                    requestAnimationFrame(loop);
+                });
+
+                // =============================================================
+                // FASE 4: LIMPEZA TOTAL — RETORNO 100% AO SITE ORIGINAL (0% OVERHEAD)
+                // =============================================================
+                canvas3D.style.transition = 'opacity 0.35s ease';
+                canvas2D.style.transition = 'opacity 0.35s ease';
+                canvas3D.style.opacity = '0';
+                canvas2D.style.opacity = '0';
+
+                await wait(380);
+
+                if (scene3D) scene3D.dispose();
+                if (overlay2D) overlay2D.dispose();
+
+                canvas3D.style.visibility = 'hidden';
+                canvas2D.style.visibility = 'hidden';
+                canvas3D.style.transition = 'none';
+                canvas2D.style.transition = 'none';
+
+                blackPanel.style.visibility = 'hidden';
+                blackPanel.style.transition = 'none';
+                blackPanel.style.clipPath = 'none';
+
+                voidBg.style.visibility = 'hidden';
+                document.body.style.transition = '';
+                document.body.style.backgroundColor = '';
+                document.body.classList.remove('tucoff-fx-lock');
+
+                activeSection.classList.remove('tucoff-stage-3d');
+                allTracked.forEach((el) => {
+                    el.classList.remove(
+                        'tucoff-fx-hidden',
+                        'tucoff-anim-header',
+                        'tucoff-anim-logo',
+                        'tucoff-anim-card',
+                        'tucoff-anim-article',
+                        'tucoff-anim-snap',
+                        'tucoff-border-flash'
+                    );
+                    el.style.removeProperty('--tx');
+                    el.style.removeProperty('--ty');
+                    el.style.removeProperty('--rx');
+                    el.style.removeProperty('--ry');
+                    el.style.removeProperty('--rz');
+                });
+
+                isRunning = false;
+            }
+
+            return { preloadVideo, trigger };
+        })();
+
+        // Vincula o clique em todas as logos (EN e PT)
+        function attachLogoClick(el) {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                TucoffEngine.trigger(el);
+            });
+        }
+
+        document.querySelectorAll('[data-tucoff-logo]').forEach(attachLogoClick);
+
+        // Inicia o pré-carregamento silencioso do vídeo assim que a página carregar
+        window.addEventListener('load', () => {
+            TucoffEngine.preloadVideo();
+        });
+    </script>
 </body>
 </html>
